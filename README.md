@@ -27,8 +27,7 @@ cd data && unzip playground-series-s6e12.zip && rm playground-series-s6e12.zip &
 - Datenanalyse
 - Vorverarbeitung und Evaluationsfunktion
 - Baseline und logistische Regression
-- Modellvergleich (Tabelle, ROC-Kurven)
 
 **Raffael**
+- Modellvergleich (Tabelle, ROC-Kurven)
 - Entscheidungsbaum und Random Forest
-- Präsentation
