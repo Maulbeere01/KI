@@ -1,12 +1,10 @@
 # KIP-2 Projekttagebuch
 
-**Titel:** Prognose der Mitarbeiterfluktuation (Predicting Employee Attrition)
+**Titel:** Vorhersage von Kündigungen (Predicting Employee Attrition)
 
-**Ziel:** Auf Basis von synthetischen Mitarbeiterdaten vorhersagen, ob eine Person kündigt (binäre Klassifikation). Dazu werden mehrere Modelle trainiert und über die Kaggle-Metrik ROC-AUC sowie F1 und balanced Accuracy verglichen.
+**Ziel:** Auf Basis von synthetischen Mitarbeiterdaten vorhersagen, ob eine Person kündigt (binäre Klassifikation). Dazu werden mehrere Modelle trainiert und über ROC-AUC (mit der auch Kaggle bewertet), F1 und balanced Accuracy verglichen.
 
-**Verfahren:** Baseline (`DummyClassifier`), logistische Regression, Entscheidungsbaum, Random Forest
-
-**Metriken:** ROC-AUC (Kaggle-Bewertung), F1, balanced Accuracy
+**Verfahren:** logistische Regression, Entscheidungsbaum, Random Forest (verglichen mit einer naiven Baseline)
 
 **Werkzeuge:** Python, pandas, scikit-learn, matplotlib, Jupyter Notebook, Kaggle CLI
 
@@ -14,33 +12,15 @@
 
 **Abgabe:** 09.12.2026
 
-**Repository:** https://github.com/Maulbeere01/KI (Branch: `p2-ml`)
-
----
-
-## Aufbau
-
-1. Idee
-2. Projektablauf
-3. Setup & Starthilfe
-4. Genutzte Techniken
-5. Daten & Vorverarbeitung
-6. Evaluationsstrategie & Metriken
-7. Baseline & logistische Regression
-8. Entscheidungsbaum
-9. Random Forest
-10. Modellvergleich
-11. Herausforderungen
-12. Ausblick
-13. Quellen
+**Repository:** https://github.com/Maulbeere01/KI/tree/p2-ml
 
 ---
 
 ## 1. Idee
 
-Ziel des Projekts ist es, aus den Merkmalen von Mitarbeitern (z.B. Gehalt, Zufriedenheit, Burnout, Abteilung) vorherzusagen, ob die Person kündigen wird. Es handelt sich um eine binäre Klassifikation: `attrition` ist entweder `Yes` oder `No`.
+Ziel des Projekts ist es, aus den Merkmalen von Mitarbeitern (z.B. Gehalt, Engagement, Burnout, Abteilung, etc.) vorherzusagen, ob die Person kündigen wird. Es handelt sich um eine binäre Klassifikation: `attrition` ist entweder `Yes` oder `No`.
 
-Die Daten stammen aus dem Kaggle-Wettbewerb *Playground Series S6E12* und sind künstlich erzeugt. Grundlage waren echte Daten aus dem Jahr 2026 mit nur wenigen tausend Zeilen, aus denen ein großer synthetischer Datensatz erzeugt wurde. Die Ergebnisse sind daher nicht direkt auf echte Firmen übertragbar.
+Die Daten stammen aus dem Kaggle-Wettbewerb [*Playground Series S6E12*](https://www.kaggle.com/competitions/playground-series-s6e12) und sind vollständig synthetisch. Grundlage ist der Datensatz [*Employee Attrition & HR Analytics 2026*](https://www.kaggle.com/datasets/uditjain13/employee-attrition-and-hr-analytics-2026) mit 5.000 Zeilen, der selbst bereits mit NumPy nach festgelegten Regeln erzeugt wurde. Daraus hat Kaggle einen größeren synthetischen Datensatz generiert. Die Ergebnisse beschreiben daher die im Generator angelegten Zusammenhänge und sind nicht auf echte Firmen übertragbar.
 
 Im Vordergrund steht der Vergleich verschiedener Modelle: von der einfachen Baseline über die lineare logistische Regression bis zum Entscheidungsbaum und Random Forest. Bewertet wird in erster Linie über die ROC-AUC, weil damit auch das Kaggle-Leaderboard bewertet wird.
 
@@ -61,15 +41,15 @@ Das Projekt wurde schrittweise bearbeitet.
 
 ---
 
-## 3. Setup & Starthilfe
+## 3. Setup
 
 Die benötigten Pakete stehen in `requirements.txt`. Der Datensatz wird über die Kaggle-CLI geladen.
 
 **Setup**
 
 ```bash
-git fetch
-git switch p2-ml
+git clone -b p2-ml https://github.com/Maulbeere01/KI.git
+cd KI
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -85,10 +65,6 @@ kaggle competitions download -c playground-series-s6e12 -p data
 cd data && unzip playground-series-s6e12.zip && rm playground-series-s6e12.zip && cd ..
 ```
 
-**Ausführen**
-
-Das Notebook `attrition.ipynb` von oben nach unten ausführen. Wichtig: Die Zellen bauen aufeinander auf (beispielsweise die Ergebnis-Sammlung `results`), daher nicht einzelne Zellen ohne Kontext starten.
-
 ---
 
 ## 4. Genutzte Techniken
@@ -98,43 +74,41 @@ Das Notebook `attrition.ipynb` von oben nach unten ausführen. Wichtig: Die Zell
   - `train_test_split` für den stratifizierten Trainings-/Validierungs-Split,
   - `ColumnTransformer`, `StandardScaler`, `OneHotEncoder` für die Vorverarbeitung,
   - `Pipeline`, um Vorverarbeitung und Modell zu einer Einheit zu verbinden,
-  - `LogisticRegression`, `DecisionTreeClassifier`, `RandomForestClassifier` als Modelle,
+  - `LogisticRegression`, `DecisionTreeClassifier`, `RandomForestClassifier` als Modelle, `DummyClassifier` als Baseline.
   - Metriken `roc_auc_score`, `f1_score`, `balanced_accuracy_score`, `roc_curve`.
 - **matplotlib:** Plots für Koeffizienten, Overfitting-Kurve und ROC-Kurven.
 - **Jupyter Notebook:** schrittweise Entwicklung und Dokumentation.
 - **Kaggle CLI:** Download der Wettbewerbsdaten.
 
-Die Vorverarbeitung wird als `ColumnTransformer` in eine `Pipeline` eingebettet. Dadurch werden Scaler und Encoder nur auf den Trainingsdaten angepasst und automatisch auf die Validierung angewandt. 
-So wird Data Leakage vermieden und alle Modelle nutzen exakt dieselbe Vorverarbeitung.
-
 ---
 
 ## 5. Daten & Vorverarbeitung
 
-mögliche Themen:
-- Datensätze
-- Zielvariable und Klassenverteilung
-- Datentypen und kategoriale Spalten
-- Aufteilung in trainings- & Validierungsdaten
-- Vorverarbeitung der Daten
+Der Trainingsdatensatz umfasst rund 700.000 Zeilen mit 27 Merkmalen ohne fehlende Werte. Nur 17,8 % der Mitarbeiter kündigen, die Klassen sind also unausgewogen. Deshalb werden die Daten so in 80 % Training und 20 % Validierung aufgeteilt, dass beide Teile denselben Anteil an Kündigern haben.
+
+Die numerischen Spalten werden skaliert, da sie sehr unterschiedliche Größenordnungen haben. Stufen wie `job_level` bleiben dabei Zahlen mit Reihenfolge. Die Textspalten werden One-Hot-kodiert, auch `education_level`, da die Abstände zwischen den Bildungsstufen unbekannt sind.
 
 ---
 
-## 6. Evaluationsstrategie & Metriken
+## 6. Evaluation & Metriken
 
-mögliche Themen:
-- Metriken (zb. warum nicht accuracy)
-- die 3 betrachteten Metriken
-- Schwellwerte
+Accuracy ist wegen der unausgewogenen Klassen ungeeignet, denn ein Modell, das immer „kündigt nicht“ sagt, liegt bereits in 82 % der Fälle richtig, ohne einen einzigen Kündiger zu finden. Deshalb werden drei andere Metriken verwendet.
+
+Die balanced Accuracy ist der Durchschnitt aus dem Anteil erkannter Kündiger und dem Anteil erkannter Nicht-Kündiger. Beide Klassen zählen damit gleich viel, Raten ergibt 0,5. Der F1-Score betrachtet nur die Kündiger und ist nur hoch, wenn das Modell viele Kündiger findet (Recall) und die als Kündiger markierten Personen auch wirklich kündigen (Precision). Die ROC-AUC misst, wie gut das Modell Kündiger vor Nicht-Kündiger sortiert, also wie oft ein Kündiger eine höhere Wahrscheinlichkeit erhält als ein Nicht-Kündiger. 0,5 entspricht Zufall, 1 einer perfekten Trennung.
+
+Ausgewählt werden Modelle und Einstellungen nach der AUC, da Kaggle damit bewertet und sie keinen Schwellwert benötigt. Für F1 und balanced Accuracy wird einheitlich ein Schwellwert von 0,5 verwendet. Bei unausgewogenen Klassen ist dieser nicht optimal, ein niedrigerer Wert würde beide Metriken erhöhen. Da er die AUC nicht beeinflusst, bleibt er für alle Modelle gleich.
 
 ---
 
 ## 7. Baseline & logistische Regression
 
-mögliche Themen:
-- Baseline
-- log Regr.
-- Einfluss verschiedener Attribute / Interpretation der Gewichte
+Als Messlatte dient ein `DummyClassifier`, der jedem Mitarbeiter dieselbe Kündigungswahrscheinlichkeit von 0,178 gibt, also den Anteil der Kündiger. Da dieser Wert unter dem Schwellwert liegt, sagt er bei allen „kündigt nicht“ voraus und findet keinen einzigen Kündiger. Das ergibt eine AUC von 0,5, einen F1-Score von 0 und eine balanced Accuracy von 0,5. Jedes echte Modell muss darüber liegen.
+
+Die logistische Regression erreicht auf der Validierung eine AUC von 0,831, einen F1-Score von 0,41 und eine balanced Accuracy von 0,63 und schlägt damit die Baseline deutlich. Auf Kaggle erzielt sie 0,833 und liegt damit nur knapp unter der Spitze des Leaderboards von etwa 0,84. F1 und balanced Accuracy fallen vor allem wegen des Schwellwerts von 0,5 niedriger aus.
+
+Da die Daten skaliert sind, lassen sich die Gewichte des Modells direkt vergleichen. Den stärksten Einfluss in Richtung Kündigung haben ein hoher Burnout-Score und ein hohes empfundenes KI-Jobrisiko. Ein hohes Engagement sowie Remote- und Hybridarbeit gehen dagegen mit weniger Kündigungen einher. Die Gewichte zeigen dabei nur Zusammenhänge und keine Ursachen.
+
+![feature_importance](feat_imp.png)
 
 ---
 
@@ -206,9 +180,9 @@ Zusätzlich zeigt der folgende ROC-Plot alle Modelle.
 Die ROC-Kurve stellt die True-Positive-Rate gegen die False-Positive-Rate für alle möglichen Schwellwerte dar.
 Je näher die Kurve an der linken oberen Ecke liegt, desto besser. Die gestrichelte Diagonale entspricht dem Zufall (AUC = 0,5).
 
-![ROC-Plot](image.png)
 
 **Interpretation**
+<img src="image.png" width="55%" align="right">
 
 - Alle echten Modelle liegen deutlich über der Baseline (AUC = 0,5). Die Baseline dient dabei nur als Referenz.
 - Die logistische Regression (AUC = 0,831) und der Random Forest (AUC = 0,823) liegen fast gleichauf, dicht gefolgt vom regulierten Entscheidungsbaum (AUC = 0,820).
@@ -227,8 +201,6 @@ Daher reicht in diesem Fall ein lineares Modell aus, um ein gutes Ergebnis zu er
 - **Wahl der Tiefe des Entscheidungsbaums:** Die beste Tiefe hängt von der Metrik ab. Wenn man AUC betrachtet ist es die Tiefe 8, beim Betrachten von F1/balanced Accuracy eher 10. Da Kaggle mit AUC bewertet, fiel die Wahl auf 8.
 - **Laufzeit:** Der Tiefenvergleich (mehrere Bäume) und der Random Forest (100 Bäume) auf rund 560.000 Trainingszeilen dauerten spürbar länger als die logistische. Abhilfe schaffte teilweise der Parameter `n_jobs=-1` beim Random Forest.
 
-- **TODO** falls du noch welche hast
-
 ---
 
 ## 12. Ausblick
@@ -238,14 +210,10 @@ Daher reicht in diesem Fall ein lineares Modell aus, um ein gutes Ergebnis zu er
 - **Fairness-Check:** Prüfen, ob das Modell für alle Gruppen (z.B. `gender`) gleich gut vorhersagt. (VL 5, Bias)
 - **Permutationstest:** Untersuchen, ob der Unterschied zwischen den besten Modellen statistisch signifikant ist (VL 5).
 
-**Weitere Modelle aus der Vorlesung, die bei uns keinen Sinn machen**
-- kNN (VL 4): bei 560k Trainingszeilen sehr langsam (jede Vorhersage sucht durch alle Punkte) => höchstens auf einer Stichprobe, z.B. 50k
-- SVM (VL 5): Training skaliert schlecht auf so viele Datenpunkte => ebenfalls nur auf einer Stichprobe sinnvoll
-- lineare/polynomiale Regression (VL 3): sagt Zahlen vorher, keine Klassen => passt nicht zur Aufgabe
-
 ---
 
 ## 13. Quellen
 
 - Kaggle Playground Series S6E12: https://www.kaggle.com/competitions/playground-series-s6e12
+- Employee Attrition & HR Analytics 2026: https://www.kaggle.com/datasets/uditjain13/employee-attrition-and-hr-analytics-2026
 - Vorlesungsfolien der KI-Vorlesung, Michaela Regneri, HAW Hamburg, WS 2026/27
